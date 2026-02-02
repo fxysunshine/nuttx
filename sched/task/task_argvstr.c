@@ -83,8 +83,13 @@ size_t nxtask_argvstr(FAR struct tcb_s *tcb, FAR char *args, size_t size)
     {
       FAR struct pthread_entry_s *entry =
         (FAR struct pthread_entry_s *)(tcb + 1);
+      int ret;
 
-      n += snprintf(args, size, " %p %p", tcb->entry.main, entry->arg);
+      ret = snprintf(args, size, " %p %p", tcb->entry.main, entry->arg);
+      if (ret > 0)
+        {
+          n += (size_t)ret;
+        }
     }
   else
 #endif
@@ -95,7 +100,15 @@ size_t nxtask_argvstr(FAR struct tcb_s *tcb, FAR char *args, size_t size)
         {
           while (*argv != NULL && n < size)
             {
-              n += snprintf(args + n, size - n, " %s", *argv++);
+              int ret;
+
+              ret = snprintf(args + n, size - n, " %s", *argv++);
+              if (ret < 0)
+                {
+                  break;
+                }
+
+              n += (size_t)ret;
             }
         }
     }
